@@ -3882,7 +3882,11 @@ async function surumBak() {
     const cevap = await fetch(`surum.js?t=${Date.now()}`, { cache: 'no-store' });
     if (!cevap?.ok) return;
     const sunucu = Number((await cevap.text()).match(/SURUM\s*=\s*(\d+)/)?.[1]);
-    if (sunucu > SURUM) guncelleBandi.hidden = false;
+    if (sunucu > SURUM) {
+      guncelleBandi.hidden = false;
+      // Yeni sürüm arkada insin ki Güncelle'ye basınca hemen açılsın.
+      navigator.serviceWorker?.getRegistration().then((kayit) => kayit?.update()).catch(() => {});
+    }
   } catch {
     // İnternet yoksa sonra tekrar bakılır.
   }
@@ -3892,7 +3896,21 @@ async function guncelle() {
   guncelleBandi.querySelector('.guncelle-dugme').textContent = 'Güncelleniyor…';
   try {
     const kayit = await navigator.serviceWorker?.getRegistration();
-    await kayit?.update();
+    if (kayit) {
+      await kayit.update();
+      const yeni = kayit.installing || kayit.waiting;
+      if (yeni) {
+        await new Promise((tamam) => {
+          const sayac = setTimeout(tamam, 8000);
+          yeni.addEventListener('statechange', () => {
+            if (yeni.state === 'activated' || yeni.state === 'redundant') {
+              clearTimeout(sayac);
+              tamam();
+            }
+          });
+        });
+      }
+    }
   } catch {
     // Yenileme yine de dosyaları sunucudan alır.
   }

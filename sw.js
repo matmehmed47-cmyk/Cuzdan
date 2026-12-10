@@ -1,4 +1,4 @@
-const SURUM = 'cuzdan-56';
+const SURUM = 'cuzdan-57';
 const BILDIRIM = 'cuzdan-bildirim';
 const EN_ESKI = 2 * 24 * 60 * 60 * 1000;
 const DOSYALAR = [
@@ -52,19 +52,37 @@ self.addEventListener('activate', (olay) => {
   );
 });
 
+// Uygulama dosyaları telefondaki kopyadan anında açılır. Yeni sürüm sw.js değişince arkada bütünüyle iner;
+// açık uygulama surum.js'i internetten okuyup "Güncelle" bandını gösterir. Fiyat, kur ve sunucu istekleri hep internetten.
+const CANLI = ['sw.js', 'tcmb.json'];
+
+function agdan(istek, ayni, sakla) {
+  return fetch(ayni ? new Request(istek, { cache: 'no-cache' }) : istek)
+    .then((cevap) => {
+      if (sakla && cevap.ok) {
+        const kopya = cevap.clone();
+        caches.open(SURUM).then((onbellek) => onbellek.put(istek, kopya));
+      }
+      return cevap;
+    })
+    .catch(() => caches.match(istek, { ignoreSearch: true }));
+}
+
 self.addEventListener('fetch', (olay) => {
   if (olay.request.method !== 'GET') return;
-  const ayni = new URL(olay.request.url).origin === self.location.origin;
+  const adres = new URL(olay.request.url);
+  const ayni = adres.origin === self.location.origin;
+  const ad = adres.pathname.split('/').pop();
+  // surum.js açılışta kopyadan gelir; sadece ?t= ile yapılan "yeni sürüm var mı" bakışı internete gider.
+  if (!ayni || CANLI.includes(ad) || (ad === 'surum.js' && adres.searchParams.has('t'))) {
+    olay.respondWith(agdan(olay.request, ayni, ayni && ad === 'tcmb.json'));
+    return;
+  }
   olay.respondWith(
-    fetch(ayni ? new Request(olay.request, { cache: 'no-cache' }) : olay.request)
-      .then((cevap) => {
-        if (cevap.ok && new URL(olay.request.url).origin === self.location.origin) {
-          const kopya = cevap.clone();
-          caches.open(SURUM).then((onbellek) => onbellek.put(olay.request, kopya));
-        }
-        return cevap;
-      })
-      .catch(() => caches.match(olay.request, { ignoreSearch: true })),
+    caches
+      .open(SURUM)
+      .then((onbellek) => onbellek.match(olay.request, { ignoreSearch: true }))
+      .then((kopya) => kopya || agdan(olay.request, true, true)),
   );
 });
 
