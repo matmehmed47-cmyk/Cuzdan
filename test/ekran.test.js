@@ -1246,7 +1246,7 @@ test('telefonun geri tuşu ekranlar arasında geri götürür', async () => {
   assert.ok(document.getElementById('tutar'));
 });
 
-test('açılış ekranı logo, imza ve adı gösterir, dokununca kapanır', async () => {
+test('açılış ekranı sadece logoyu gösterir, dokununca kapanır', async () => {
   const ayar = ilkAyar(15);
   const baslangic = donemBul(ayar, bugunTR()).baslangic;
   const window = await uygulamaAc(JSON.stringify({ surum: 1, ad: 'Ev', ayar, donemler: { [baslangic]: { para: 100 } } }));
@@ -1254,8 +1254,7 @@ test('açılış ekranı logo, imza ve adı gösterir, dokununca kapanır', asyn
   const perde = document.getElementById('acilis');
   assert.ok(perde.querySelector('.a-para'));
   assert.ok(perde.querySelector('.a-cep'));
-  assert.ok(perde.querySelectorAll('.imza path').length > 5);
-  assert.match(perde.textContent, /Mehmetnur Özkoç/);
+  assert.equal(perde.querySelector('.imza'), null);
   assert.ok(document.getElementById('ana-para'));
   perde.click();
   assert.ok(perde.classList.contains('bitti'));
@@ -1277,7 +1276,7 @@ test('sesler: ayardan kapatılır, kapalıyken çalınmaz, ses sistemi yoksa uyg
     };
   });
   await new Promise((bitti) => setTimeout(bitti, 900));
-  assert.ok(calan.length >= 1);
+  assert.equal(calan.length, 0);
   const { document } = window;
   const dugme = (m) => [...document.querySelectorAll('button')].find((d) => d.textContent === m);
   const kayit = () => JSON.parse(window.localStorage.getItem('cuzdan.v1'));

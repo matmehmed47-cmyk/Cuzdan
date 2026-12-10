@@ -1846,117 +1846,24 @@ button.imza-kart {
   display: block;
   width: min(58vw, 230px);
   overflow: visible;
-}
-
-.a-cep {
-  animation: a-yuksel 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+  animation: a-belir 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .a-dikis {
-  opacity: 0;
-  animation: a-dikis 0.3s ease 0.55s forwards;
+  opacity: 0.8;
 }
 
-.a-para {
-  animation: a-cik 0.6s cubic-bezier(0.2, 1.1, 0.3, 1) 0.8s both;
-}
-
-.a-toplam {
-  stroke-dasharray: 1 2;
-  stroke-dashoffset: 1.02;
-  animation: imza-ciz 0.35s ease-out 1.25s forwards;
-}
-
-.acilis .imza {
-  width: min(76vw, 300px);
-}
-
-.a-ad {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  opacity: 0;
-  animation: a-dikis 0.35s ease 3.65s forwards;
-}
-
-.a-sahne {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.a-sahne-logo {
-  animation: a-son 0.3s ease 1.95s forwards;
-}
-
-@keyframes a-son {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes a-yuksel {
+@keyframes a-belir {
   from {
     opacity: 0;
-    transform: translateY(130px);
-  }
-}
-
-@keyframes a-cik {
-  from {
-    transform: translateY(190px);
-  }
-}
-
-@keyframes a-dikis {
-  to {
-    opacity: 0.8;
+    transform: scale(0.9);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .a-cep,
-  .a-para {
+  .a-logo {
     animation: none;
   }
-
-  .a-sahne-logo {
-    animation: none;
-  }
-
-  .a-sahne-imza {
-    display: none;
-  }
-
-  .a-dikis {
-    opacity: 0.8;
-    animation: none;
-  }
-
-  .a-toplam {
-    stroke-dashoffset: 0;
-    animation: none;
-  }
-}
-
-.a-dokun {
-  position: absolute;
-  right: 0;
-  bottom: calc(40px + env(safe-area-inset-bottom));
-  left: 0;
-  margin: 0;
-  color: rgb(255 255 255 / 86%);
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-.a-dokun[hidden] {
-  display: none;
 }
 
 /* Temalar: zümrüt varsayılandır, üstteki değerleri kullanır. */

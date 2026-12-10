@@ -1,13 +1,6 @@
-// Açılış: önce logo parça parça kurulup kaybolur, sonra imza tek başına yazılır. Dokununca hemen geçilir.
+// Açılış: uygulama sembolü kısa bir an görünür, sonra uygulama açılır. Dokununca hemen geçilir.
 
-import { imzaSvg } from './imza.js';
-import { sesCal, sesCalabilirMi } from './sesler.js';
-
-const SURE = 4400;
-const KISA_SURE = 900;
-const IMZA_BAS = 2.35;
-const IMZA_HIZ = 0.6;
-const SES_ANI = 800;
+const SURE = 750;
 
 const LOGO = `<svg class="a-logo" viewBox="0 0 320 300" aria-hidden="true">
   <defs>
@@ -33,20 +26,9 @@ export function acilisGoster() {
   perde.id = 'acilis';
   perde.className = 'acilis';
   perde.setAttribute('role', 'img');
-  perde.setAttribute('aria-label', 'Cüzdan, Mehmetnur Özkoç');
-  perde.innerHTML = `<div class="a-sahne a-sahne-logo">${LOGO}</div><div class="a-sahne a-sahne-imza"><span class="imza canli">${imzaSvg({ canli: true, altin: true, bas: IMZA_BAS, hiz: IMZA_HIZ })}</span><p class="a-ad">Mehmetnur Özkoç</p></div><p class="a-dokun" hidden>Sesi duymak için dokun</p>`;
+  perde.setAttribute('aria-label', 'Cüzdan');
+  perde.innerHTML = LOGO;
 
-  // Sikke cepten çıkarken çalar. Telefon dokunuşsuz sese izin vermezse yazı çıkar, dokununca çalar ve açılış sürer.
-  const ipucu = perde.querySelector('.a-dokun');
-  let calindi = false;
-  const sesDene = async () => {
-    calindi = await sesCal('acilis');
-    ipucu.hidden = calindi || !sesCalabilirMi();
-  };
-  const sesSayaci = setTimeout(sesDene, SES_ANI);
-  sesSayaci.unref?.();
-
-  const sade = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let bitti = false;
   const kapat = () => {
     if (bitti) return;
@@ -55,11 +37,7 @@ export function acilisGoster() {
     const sil = setTimeout(() => perde.remove(), 320);
     sil.unref?.();
   };
-  perde.addEventListener('click', () => {
-    if (ipucu.hidden) return kapat();
-    ipucu.hidden = true;
-    sesDene();
-  });
-  const sayac = setTimeout(kapat, sade ? KISA_SURE : SURE);
+  perde.addEventListener('click', kapat);
+  const sayac = setTimeout(kapat, SURE);
   sayac.unref?.();
 }
