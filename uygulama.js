@@ -113,6 +113,7 @@ import { kenardaPara, planAyir, planDurumu, planEkle, planKapat } from './plan.j
 import { defterDurumu, defterEkle, defterOde, defterOdemeSil, defterOzet, defterSil } from './defter.js';
 import { GRUPLAR, girenMi, gunlereAyir, hareketListesi, hareketToplamlari } from './hareket.js';
 import { acilisGoster } from './acilis.js';
+import { SURUM, YENILIKLER } from './surum.js';
 import { sesAyarla, sesCal } from './sesler.js';
 import { imzaSvg } from './imza.js';
 import { BIRIMLER, birimBul, cevir, gerekli } from './cevirici.js';
@@ -3861,6 +3862,64 @@ function kurulumRehberi() {
   goster(ustBolum('Ana ekrana ekle', ayarlarEkrani), iphone ? iphoneKarti : androidKarti, iphone ? androidKarti : iphoneKarti);
 }
 
+/* Güncelleme: açıkken sunucuda yeni sürüm çıkarsa üstte bant görünür; güncellemeden sonra yenilikler bir kez gösterilir. */
+
+const SURUM_ANAHTARI = 'cuzdan.surum';
+let sonSurumBakisi = 0;
+const guncelleBandi = el(
+  'div',
+  { sinif: 'guncelle-bandi', role: 'status', hidden: true },
+  el('span', {}, 'Yeni sürüm hazır'),
+  el('button', { type: 'button', sinif: 'guncelle-dugme', onclick: () => guncelle() }, 'Güncelle'),
+  el('button', { type: 'button', sinif: 'guncelle-kapat', 'aria-label': 'Sonra', onclick: () => { guncelleBandi.hidden = true; } }, '×'),
+);
+document.body.append(guncelleBandi);
+
+async function surumBak() {
+  if (Date.now() - sonSurumBakisi < 60000) return;
+  sonSurumBakisi = Date.now();
+  try {
+    const cevap = await fetch(`surum.js?t=${Date.now()}`, { cache: 'no-store' });
+    if (!cevap?.ok) return;
+    const sunucu = Number((await cevap.text()).match(/SURUM\s*=\s*(\d+)/)?.[1]);
+    if (sunucu > SURUM) guncelleBandi.hidden = false;
+  } catch {
+    // İnternet yoksa sonra tekrar bakılır.
+  }
+}
+
+async function guncelle() {
+  guncelleBandi.querySelector('.guncelle-dugme').textContent = 'Güncelleniyor…';
+  try {
+    const kayit = await navigator.serviceWorker?.getRegistration();
+    await kayit?.update();
+  } catch {
+    // Yenileme yine de dosyaları sunucudan alır.
+  }
+  window.location.reload();
+}
+
+function yenilikleriGoster() {
+  let onceki = null;
+  try {
+    onceki = Number(localStorage.getItem(SURUM_ANAHTARI)) || null;
+    localStorage.setItem(SURUM_ANAHTARI, String(SURUM));
+  } catch {
+    return;
+  }
+  if (!onceki || onceki >= SURUM || !veri || !YENILIKLER.length) return;
+  const kapat = () => perde.remove();
+  const pano = el(
+    'div',
+    { sinif: 'yenilik-pano', role: 'dialog', 'aria-label': 'Yenilikler' },
+    el('h2', {}, 'Yenilikler'),
+    el('ul', {}, ...YENILIKLER.map((m) => el('li', {}, m))),
+    el('button', { type: 'button', onclick: kapat }, 'Tamam'),
+  );
+  const perde = el('div', { sinif: 'yenilik-perde', onclick: (o) => { if (o.target === perde) kapat(); } }, pano);
+  document.body.append(perde);
+}
+
 /* Başlangıç */
 
 function baslat() {
@@ -3932,6 +3991,7 @@ window.addEventListener('appinstalled', () => {
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
+  surumBak();
   gosterilenleriAl();
   esitle();
   bildirimEsitle();
@@ -3960,6 +4020,8 @@ baslat();
 gorunumUygula();
 sesAyarla(veri?.ses !== false);
 acilisGoster();
+yenilikleriGoster();
+surumBak();
 window.cuzdanHazir = true;
 try {
   sessionStorage.removeItem('cuzdan.onarim');

@@ -933,3 +933,10 @@ test('kisaSoruMu: kısa soru yerelde, harcama bildirimi ve tavsiye yapay zekâya
   assert.equal(kisaSoruMu('bana Hocam de, param ne kadar'), false);
   assert.equal(kisaSoruMu('geçen ay marketten sonra kalan param ile ödemelerimi nasıl dengeleyebilirim'), false);
 });
+
+test('surum.js numarası sw.js önbellek sürümüyle aynı', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const surum = readFileSync(new URL('../surum.js', import.meta.url), 'utf8');
+  assert.equal(sw.match(/cuzdan-(\d+)/)[1], surum.match(/SURUM = (\d+)/)[1]);
+});

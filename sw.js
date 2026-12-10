@@ -1,4 +1,4 @@
-const SURUM = 'cuzdan-55';
+const SURUM = 'cuzdan-56';
 const BILDIRIM = 'cuzdan-bildirim';
 const EN_ESKI = 2 * 24 * 60 * 60 * 1000;
 const DOSYALAR = [
@@ -25,6 +25,7 @@ const DOSYALAR = [
   './hareket.js',
   './imza.js',
   './acilis.js',
+  './surum.js',
   './cevirici.js',
   './sesler.js',
   './ses/acilis.mp3',
