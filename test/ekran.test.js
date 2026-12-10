@@ -1246,18 +1246,15 @@ test('telefonun geri tuşu ekranlar arasında geri götürür', async () => {
   assert.ok(document.getElementById('tutar'));
 });
 
-test('açılış ekranı sadece logoyu gösterir, dokununca kapanır', async () => {
+test('açılışta ikinci logo ekranı yok, perde uygulama hazır olunca kalkar', async () => {
   const ayar = ilkAyar(15);
   const baslangic = donemBul(ayar, bugunTR()).baslangic;
   const window = await uygulamaAc(JSON.stringify({ surum: 1, ad: 'Ev', ayar, donemler: { [baslangic]: { para: 100 } } }));
   const { document } = window;
+  assert.equal(document.querySelector('.a-logo'), null);
   const perde = document.getElementById('acilis');
-  assert.ok(perde.querySelector('.a-para'));
-  assert.ok(perde.querySelector('.a-cep'));
-  assert.equal(perde.querySelector('.imza'), null);
+  assert.ok(!perde || perde.classList.contains('bitti'));
   assert.ok(document.getElementById('ana-para'));
-  perde.click();
-  assert.ok(perde.classList.contains('bitti'));
 });
 
 test('sesler: ayardan kapatılır, kapalıyken çalınmaz, ses sistemi yoksa uygulama bozulmaz', async () => {
